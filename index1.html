@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MPI - Norma Masyarakat oleh Pak Wahyudi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            color: #1f2937;
+            overflow-x: hidden;
+            touch-action: pan-y; /* Prevent unwanted zoom on touch panels */
+            user-select: none; /* Prevent text selection on IFP taps */
+        }
+        
+        /* Glassmorphism utilities */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        .btn-interactive {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-interactive:active {
+            transform: scale(0.95);
+        }
+
+        .level-locked {
+            filter: grayscale(100%);
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Custom Scrollbar for large screens */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1); 
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #facc15; 
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <button id="btnFullscreen" onclick="toggleFullScreen()" class="fixed top-4 right-4 z-50 bg-white/20 hover:bg-white/40 text-white p-4 rounded-full shadow-lg backdrop-blur-sm btn-interactive text-2xl">
+        <i class="fas fa-expand"></i>
+    </button>
+
+    <!-- MAIN CONTAINER -->
+    <main class="w-full max-w-6xl h-[85vh] relative rounded-3xl glass-panel overflow-hidden flex flex-col">
+        
+        <!-- HEADER (Hidden on Welcome Screen) -->
+        <header id="mainHeader" class="hidden bg-blue-600 text-white p-4 flex justify-between items-center shadow-md shrink-0">
+            <div class="flex items-center gap-4">
+                <button onclick="navigateTo('menu')" class="btn-interactive bg-white/20 p-3 rounded-xl hover:bg-white/30 text-xl">
+                    <i class="fas fa-home"></i> Beranda
+                </button>
+                <h1 class="text-2xl font-bold" id="headerTitle">Menu Utama</h1>
+            </div>
+            <div class="text-right">
+                <p class="font-bold text-xl" id="displayPlayerName">Pemain</p>
+                <p class="text-sm text-blue-200" id="displayPlayerSchool">Sekolah</p>
+            </div>
+        </header>
+
+        <!-- CONTENT AREA -->
+        <div class="flex-1 overflow-y-auto relative p-6 md:p-10" id="contentArea">
+
+            <section id="screen-welcome" class="absolute inset-0 flex flex-col items-center justify-center p-8 bg-gradient-to-br from-blue-50 to-blue-100 z-10 transition-opacity duration-500">
+                <div class="max-w-4xl w-full flex flex-col md:flex-row gap-8 items-center">
+                    <div class="flex-1 text-center md:text-left">
+                        <div class="inline-block bg-yellow-400 text-blue-900 font-bold px-4 py-1 rounded-full mb-4 animate-bounce">
+                            Mata Pelajaran PPKn / Bahasa Indonesia Terpadu
+                        </div>
+                        <h1 class="text-4xl md:text-6xl font-black text-blue-800 mb-6 leading-tight">
+                            Petualangan <br><span class="text-blue-500">Norma Masyarakat</span>
+                        </h1>
+                        <div class="bg-white p-6 rounded-2xl shadow-lg mb-8 border-l-8 border-yellow-400 text-lg">
+                            <p class="font-bold text-gray-700 text-xl mb-2"><i class="fas fa-quote-left text-blue-300"></i> Pesan Pak Wahyudi:</p>
+                            <p class="text-gray-600 italic">"Halo anak-anak hebat! Saya Pak Wahyudi. Hari ini kita akan bertualang menjadi warga negara yang teladan. Ingat, orang hebat bukan hanya pintar, tapi juga patuh pada norma! Siapkan dirimu, mari mulai petualangan seru ini!"</p>
+                        </div>
+                        
+                        <div class="space-y-4 max-w-md">
+                            <input type="text" id="inputName" placeholder="Masukkan Nama Lengkapmu..." class="w-full text-xl p-4 rounded-xl border-2 border-blue-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-200 outline-none transition-all shadow-inner">
+                            <input type="text" id="inputSchool" placeholder="Asal Sekolah..." class="w-full text-xl p-4 rounded-xl border-2 border-blue-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-200 outline-none transition-all shadow-inner">
+                            <button onclick="startGame()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-2xl py-4 rounded-xl shadow-[0_6px_0_#1e40af] active:shadow-[0_0px_0_#1e40af] active:translate-y-1 transition-all btn-interactive">
+                                MULAI BELAJAR <i class="fas fa-rocket ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex-1 flex justify-center">
+                        <img src="https://placehold.co/400x400/2563eb/ffffff?text=Pak+Wahyudi\n(Guru+Hebat)" alt="Guru Illustration" class="w-64 h-64 md:w-96 md:h-96 rounded-full border-8 border-white shadow-2xl object-cover">
+                    </div>
+                </div>
+            </section>
+
+            <section id="screen-menu" class="hidden h-full flex flex-col justify-center">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto w-full">
+                    
+                    <button onclick="navigateTo('tujuan')" class="btn-interactive bg-gradient-to-br from-emerald-400 to-emerald-600 text-white p-8 rounded-3xl shadow-xl flex flex-col items-center justify-center text-center gap-4 hover:shadow-2xl">
+                        <div class="bg-white/20 p-6 rounded-full w-24 h-24 flex items-center justify-center">
+                            <i class="fas fa-bullseye text-4xl"></i>
+                        </div>
+                        <h2 class="text-3xl font-bold">1. Tujuan & Panduan</h2>
+                    </button>
+
+                    <button onclick="navigateTo('materi')" class="btn-interactive bg-gradient-to-br from-purple-400 to-purple-600 text-white p-8 rounded-3xl shadow-xl flex flex-col items-center justify-center text-center gap-4 hover:shadow-2xl">
+                        <div class="bg-white/20 p-6 rounded-full w-24 h-24 flex items-center justify-center">
+                            <i class="fas fa-book-open text-4xl"></i>
+                        </div>
+                        <h2 class="text-3xl font-bold">2. Rangkuman Materi</h2>
+                    </button>
+
+                    <button onclick="navigateTo('petualang')" class="btn-interactive bg-gradient-to-br from-yellow-400 to-orange-500 text-white p-8 rounded-3xl shadow-xl flex flex-col items-center justify-center text-center gap-4 hover:shadow-2xl col-span-1 md:col-span-2 transform md:scale-105 border-4 border-white">
+                        <div class="bg-white/20 p-6 rounded-full w-28 h-28 flex items-center justify-center">
+                            <i class="fas fa-gamepad text-5xl animate-pulse"></i>
+                        </div>
+                        <h2 class="text-4xl font-black">3. Ayo Berpetualang!</h2>
+                        <p class="text-xl bg-white/20 px-6 py-2 rounded-full mt-2" id="progressOverview">Progres: 0/9 Misi Selesai</p>
+                    </button>
+
+                    <button onclick="navigateTo('sumatif')" class="btn-interactive bg-gradient-to-br from-rose-400 to-rose-600 text-white p-8 rounded-3xl shadow-xl flex flex-col items-center justify-center text-center gap-4 hover:shadow-2xl">
+                        <div class="bg-white/20 p-6 rounded-full w-24 h-24 flex items-center justify-center">
+                            <i class="fas fa-project-diagram text-4xl"></i>
+                        </div>
+                        <h2 class="text-3xl font-bold">4. Proyek Sumatif</h2>
+                    </button>
+
+                    <button onclick="navigateTo('hots')" class="btn-interactive bg-gradient-to-br from-cyan-400 to-cyan-600 text-white p-8 rounded-3xl shadow-xl flex flex-col items-center justify-center text-center gap-4 hover:shadow-2xl">
+                        <div class="bg-white/20 p-6 rounded-full w-24 h-24 flex items-center justify-center">
+                            <i class="fas fa-brain text-4xl"></i>
+                        </div>
+                        <h2 class="text-3xl font-bold">5. Tantangan HOTS</h2>
+                    </button>
+
+                </div>
+            </section>
+
+            <section id="screen-tujuan" class="hidden max-w-4xl mx-auto bg-white p-8 rounded-3xl shadow-lg border-2 border-gray-100">
+                <h2 class="text-3xl font-bold text-blue-800 mb-6 border-b-4 border-yellow-400 pb-2 inline-block"><i class="fas fa-bullseye mr-2"></i> Tujuan Pembelajaran</h2>
+                <div class="bg-blue-50 p-6 rounded-2xl mb-8 text-xl text-gray-700 leading-relaxed border-l-8 border-blue-500">
+                    Murid mampu <strong>menganalisis macam-macam norma</strong> yang berlaku di masyarakat dan <strong>menerapkannya dalam kehidupan sehari-hari</strong> untuk mewujudkan ketertiban bersama.
+                </div>
+
+                <h2 class="text-3xl font-bold text-emerald-700 mb-6 border-b-4 border-yellow-400 pb-2 inline-block"><i class="fas fa-info-circle mr-2"></i> Panduan Penggunaan MPI</h2>
+                <ul class="space-y-4 text-lg text-gray-600">
+                    <li class="flex items-start gap-4">
+                        <div class="bg-emerald-100 text-emerald-600 p-3 rounded-full flex-shrink-0"><i class="fas fa-hand-pointer text-xl"></i></div>
+                        <div><strong>Sentuh dan Eksplorasi:</strong> Sentuh menu-menu yang tersedia. Mulailah dari membaca Rangkuman Materi.</div>
+                    </li>
+                    <li class="flex items-start gap-4">
+                        <div class="bg-yellow-100 text-yellow-600 p-3 rounded-full flex-shrink-0"><i class="fas fa-gamepad text-xl"></i></div>
+                        <div><strong>Selesaikan Petualangan:</strong> Masuk ke menu "Ayo Berpetualang". Terdapat 3 level, kerjakan dari tantangan Mudah, Sedang, hingga Sulit secara berurutan.</div>
+                    </li>
+                    <li class="flex items-start gap-4">
+                        <div class="bg-rose-100 text-rose-600 p-3 rounded-full flex-shrink-0"><i class="fas fa-pencil-alt text-xl"></i></div>
+                        <div><strong>Kerjakan Asesmen & HOTS:</strong> Setelah petualangan selesai, uji analisismu di tantangan HOTS dan baca panduan proyek Sumatif dari gurumu.</div>
+                    </li>
+                </ul>
+            </section>
+
+            <section id="screen-materi" class="hidden max-w-5xl mx-auto">
+                <div class="text-center mb-8">
+                    <h2 class="text-4xl font-black text-gray-800">4 Macam Norma Masyarakat</h2>
+                    <p class="text-xl text-gray-500 mt-2">Aturan yang mengatur tingkah laku manusia</p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Norma Agama -->
+                    <div class="bg-white p-8 rounded-3xl shadow-md border-t-8 border-purple-500 hover:shadow-xl transition-shadow">
+                        <h3 class="text-3xl font-bold text-purple-700 mb-4"><i class="fas fa-praying-hands mr-2"></i> Norma Agama</h3>
+                        <p class="text-lg text-gray-600 mb-4">Peraturan hidup yang bersumber dari wahyu Tuhan. Berisi perintah, larangan, dan ajaran.</p>
+                        <div class="bg-gray-50 p-4 rounded-xl">
+                            <p><strong>Sanksi:</strong> Dosa (hukuman di akhirat)</p>
+                            <p><strong>Contoh:</strong> Beribadah, tidak mencuri, berbuat baik kepada sesama.</p>
+                        </div>
+                    </div>
+                    <!-- Norma Kesusilaan -->
+                    <div class="bg-white p-8 rounded-3xl shadow-md border-t-8 border-pink-500 hover:shadow-xl transition-shadow">
+                        <h3 class="text-3xl font-bold text-pink-700 mb-4"><i class="fas fa-heart mr-2"></i> Norma Kesusilaan</h3>
+                        <p class="text-lg text-gray-600 mb-4">Peraturan hidup yang bersumber dari suara hati nurani manusia. Berlaku universal.</p>
+                        <div class="bg-gray-50 p-4 rounded-xl">
+                            <p><strong>Sanksi:</strong> Penyesalan, rasa bersalah batin.</p>
+                            <p><strong>Contoh:</strong> Berlaku jujur, tidak menyontek, tidak berbohong.</p>
+                        </div>
+                    </div>
+                    <!-- Norma Kesopanan -->
+                    <div class="bg-white p-8 rounded-3xl shadow-md border-t-8 border-orange-500 hover:shadow-xl transition-shadow">
+                        <h3 class="text-3xl font-bold text-orange-700 mb-4"><i class="fas fa-handshake mr-2"></i> Norma Kesopanan</h3>
+                        <p class="text-lg text-gray-600 mb-4">Peraturan yang timbul dari pergaulan sekelompok masyarakat (adat istiadat/budaya setempat).</p>
+                        <div class="bg-gray-50 p-4 rounded-xl">
+                            <p><strong>Sanksi:</strong> Dikucilkan, dicemooh, teguran masyarakat.</p>
+                            <p><strong>Contoh:</strong> Menghormati yang lebih tua, berpakaian sopan, ketuk pintu.</p>
+                        </div>
+                    </div>
+                    <!-- Norma Hukum -->
+                    <div class="bg-white p-8 rounded-3xl shadow-md border-t-8 border-blue-500 hover:shadow-xl transition-shadow">
+                        <h3 class="text-3xl font-bold text-blue-700 mb-4"><i class="fas fa-gavel mr-2"></i> Norma Hukum</h3>
+                        <p class="text-lg text-gray-600 mb-4">Peraturan yang dibuat oleh badan-badan resmi negara. Sifatnya memaksa dan mengikat.</p>
+                        <div class="bg-gray-50 p-4 rounded-xl">
+                            <p><strong>Sanksi:</strong> Tegas dan nyata (denda, penjara).</p>
+                            <p><strong>Contoh:</strong> Memakai helm, membayar pajak, tidak merusak fasilitas umum.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="screen-petualang" class="hidden h-full flex flex-col">
+                
+                <div class="bg-white p-6 rounded-2xl shadow-md mb-6 flex justify-between items-center shrink-0">
+                    <div>
+                        <h2 class="text-3xl font-black text-orange-600"><i class="fas fa-map-marked-alt"></i> Peta Petualangan Norma</h2>
+                        <p class="text-lg text-gray-600">Selesaikan setiap level dari yang termudah!</p>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-4xl font-bold text-blue-600" id="scoreDisplay">0/9</div>
+                        <div class="text-sm font-bold text-gray-400 uppercase tracking-widest">Tantangan Selesai</div>
+                    </div>
+                </div>
+
+                <!-- Levels Grid -->
+                <div class="flex-1 overflow-y-auto pb-10">
+                    <div class="space-y-8 max-w-5xl mx-auto">
+                        
+                        <!-- Level 1 -->
+                        <div class="bg-indigo-50 border-2 border-indigo-200 rounded-3xl p-6 shadow-sm">
+                            <div class="flex items-center gap-4 mb-6">
+                                <div class="bg-indigo-500 text-white w-16 h-16 rounded-full flex items-center justify-center text-3xl font-bold shadow-lg">1</div>
+                                <div>
+                                    <h3 class="text-2xl font-bold text-indigo-900">Lingkungan Keluarga</h3>
+                                    <p class="text-indigo-700">Menerapkan norma di rumah.</p>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <button onclick="openChallenge(1, 'mudah')" id="btn-1-mudah" class="btn-interactive bg-green-500 hover:bg-green-600 text-white p-6 rounded-2xl shadow-lg flex flex-col items-center">
+                                    <i class="fas fa-star text-3xl mb-2"></i><span class="text-xl font-bold">Mudah</span>
+                                </button>
+                                <button onclick="openChallenge(1, 'sedang')" id="btn-1-sedang" class="btn-interactive bg-yellow-500 hover:bg-yellow-600 text-white p-6 rounded-2xl shadow-lg flex flex-col items-center level-locked">
+                                    <i class="fas fa-star-half-alt text-3xl mb-2"></i><span class="text-xl font-bold">Sedang</span>
+                                </button>
+                                <button onclick="openChallenge(1, 'sulit')" id="btn-1-sulit" class="btn-interactive bg-red-500 hover:bg-red-600 text-white p-6 rounded-2xl shadow-lg flex flex-col items-center level-locked">
+                                    <i class="fas fa-skull text-3xl mb-2"></i><span class="text-xl font-bold">Sulit</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Level 2 -->
+                        <div class="bg-teal-50 border-2 border-teal-200 rounded-3xl p-6 shadow-sm">
+                            <div class="flex items-center gap-4 mb-6">
+                                <div class="bg-teal-500 text-white w-16 h-16 rounded-full flex items-center justify-center text-3xl font-bold shadow-lg">2</div>
+                                <div>
+                                    <h3 class="text-2xl font-bold text-teal-900">Lingkungan Sekolah</h3>
+                                    <p class="text-teal-700">Menerapkan norma bersama guru dan teman.</p>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <button onclick="openChallenge(2, 'mudah')" id="btn-2-mudah" class="btn-interactive bg-green-500 hover:bg-green-600 text-white p-6 rounded-2xl shadow-lg flex flex-col items-center level-locked">
+                                    <i class="fas fa-star text-3xl mb-2"></i><span class="text-xl font-bold">Mudah</span>
+                                </button>
+                                <button onclick="openChallenge(2, 'sedang')" id="btn-2-sedang" class="btn-interactive bg-yellow-500 hover:bg-yellow-600 text-white p-6 rounded-2xl shadow-lg flex flex-col items-center level-locked">
+                                    <i class="fas fa-star-half-alt text-3xl mb-2"></i><span class="text-xl font-bold">Sedang</span>
+                                </button>
+                                <button onclick="openChallenge(2, 'sulit')" id="btn-2-sulit" class="btn-interactive bg-red-500 hover:bg-red-600 text-white p-6 rounded-2xl shadow-lg flex flex-col items-center level-locked">
+                                    <i class="fas fa-skull text-3xl mb-2"></i><span class="text-xl font-bold">Sulit</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Level 3 -->
+                        <div class="bg-amber-50 border-2 border-amber-200 rounded-3xl p-6 shadow-sm">
+                            <div class="flex items-center gap-4 mb-6">
+                                <div class="bg-amber-500 text-white w-16 h-16 rounded-full flex items-center justify-center text-3xl font-bold shadow-lg">3</div>
+                                <div>
+                                    <h3 class="text-2xl font-bold text-amber-900">Lingkungan Masyarakat</h3>
+                                    <p class="text-amber-700">Menerapkan norma di tempat umum.</p>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <button onclick="openChallenge(3, 'mudah')" id="btn-3-mudah" class="btn-interactive bg-green-500 hover:bg-green-600 text-white p-6 rounded-2xl shadow-lg flex flex-col items-center level-locked">
+                                    <i class="fas fa-star text-3xl mb-2"></i><span class="text-xl font-bold">Mudah</span>
+                                </button>
+                                <button onclick="openChallenge(3, 'sedang')" id="btn-3-sedang" class="btn-interactive bg-yellow-500 hover:bg-yellow-600 text-white p-6 rounded-2xl shadow-lg flex flex-col items-center level-locked">
+                                    <i class="fas fa-star-half-alt text-3xl mb-2"></i><span class="text-xl font-bold">Sedang</span>
+                                </button>
+                                <button onclick="openChallenge(3, 'sulit')" id="btn-3-sulit" class="btn-interactive bg-red-500 hover:bg-red-600 text-white p-6 rounded-2xl shadow-lg flex flex-col items-center level-locked">
+                                    <i class="fas fa-skull text-3xl mb-2"></i><span class="text-xl font-bold">Sulit</span>
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <section id="screen-sumatif" class="hidden max-w-4xl mx-auto">
+                <div class="bg-gradient-to-r from-rose-500 to-pink-600 p-8 rounded-t-3xl text-white text-center">
+                    <h2 class="text-4xl font-black mb-2"><i class="fas fa-clipboard-check"></i> Asesmen Sumatif</h2>
+                    <p class="text-xl">Proyek Praktik: "Detektif Norma Masyarakat"</p>
+                </div>
+                <div class="bg-white p-8 rounded-b-3xl shadow-xl border-x-2 border-b-2 border-gray-100">
+                    <div class="flex flex-col md:flex-row gap-8">
+                        <div class="flex-1 space-y-6">
+                            <div>
+                                <h3 class="text-2xl font-bold text-gray-800 mb-2 border-l-4 border-rose-500 pl-3">Tujuan Proyek</h3>
+                                <p class="text-lg text-gray-600">Menerapkan hasil analisis tentang macam-macam norma ke dalam bentuk laporan observasi lingkungan sekitar untuk mewujudkan ketertiban.</p>
+                            </div>
+                            <div>
+                                <h3 class="text-2xl font-bold text-gray-800 mb-2 border-l-4 border-rose-500 pl-3">Langkah Kerja</h3>
+                                <ol class="list-decimal ml-5 space-y-2 text-lg text-gray-600">
+                                    <li>Bentuk kelompok berisi 3-4 orang.</li>
+                                    <li>Lakukan observasi di lingkungan sekolah atau tempat tinggalmu selama 3 hari.</li>
+                                    <li>Catat <strong>2 contoh ketaatan norma</strong> dan <strong>2 contoh pelanggaran norma</strong> yang kalian temukan. (Bisa berupa norma kesopanan, kesusilaan, atau hukum).</li>
+                                    <li>Analisislah dampak dari ketaatan dan pelanggaran tersebut terhadap ketertiban.</li>
+                                    <li>Buatlah laporan berupa <strong>Infografis Digital (Canva)</strong> atau <strong>Poster Karton</strong> yang kreatif.</li>
+                                </ol>
+                            </div>
+                        </div>
+                        <div class="flex-1 bg-gray-50 p-6 rounded-2xl border-2 border-dashed border-gray-300 flex flex-col justify-center text-center">
+                            <i class="fas fa-camera-retro text-6xl text-gray-400 mb-4"></i>
+                            <h4 class="text-xl font-bold text-gray-700 mb-2">Kumpulkan Karya Terbaikmu!</h4>
+                            <p class="text-gray-500 mb-6">Persentasikan karyamu di depan kelas menggunakan Interactive Flat Panel ini pada pertemuan berikutnya.</p>
+                            <button class="bg-rose-500 text-white font-bold py-3 px-6 rounded-xl cursor-default opacity-80">Siap Dikerjakan!</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="screen-hots" class="hidden max-w-4xl mx-auto">
+                <div class="bg-white p-8 rounded-3xl shadow-xl border-t-8 border-cyan-500">
+                    <div class="flex items-center gap-4 mb-6">
+                        <div class="bg-cyan-100 p-4 rounded-full text-cyan-600"><i class="fas fa-brain text-4xl"></i></div>
+                        <div>
+                            <h2 class="text-3xl font-black text-gray-800">Tantangan Analisis (HOTS)</h2>
+                            <p class="text-lg text-gray-500">Uji kemampuan berpikir tingkat tinggimu!</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-blue-50 p-6 rounded-2xl mb-8 border-l-4 border-blue-400 text-lg text-gray-700 leading-relaxed shadow-inner">
+                        <strong>Kasus:</strong><br>
+                        Budi sedang buru-buru berangkat ke sekolah dengan sepeda karena hari ini ada ujian penting. Di sebuah persimpangan, ia melihat seorang kakek tuna netra yang kebingungan ingin menyeberang jalan, padahal arus kendaraan sangat ramai dan lampu pelican crossing (lampu penyeberangan) sedang rusak. Jika Budi berhenti untuk menolong, ia dipastikan akan terlambat masuk ujian dan melanggar tata tertib sekolah (Norma Hukum/Tata Tertib). Namun jika ia membiarkan kakek tersebut, ia merasa bersalah (Norma Kesusilaan/Kesopanan).
+                    </div>
+
+                    <div class="mb-6">
+                        <label class="block text-xl font-bold text-gray-800 mb-3" for="hotsAnswer">Analisislah pertentangan norma yang terjadi pada Budi dan putuskan tindakan terbaik yang harus ia lakukan beserta alasannya!</label>
+                        <textarea id="hotsAnswer" rows="5" class="w-full p-4 rounded-xl border-2 border-gray-300 focus:border-cyan-500 focus:ring-4 focus:ring-cyan-100 outline-none transition-all text-lg resize-none shadow-inner" placeholder="Ketik jawaban analisismu di sini..."></textarea>
+                    </div>
+
+                    <button onclick="submitHOTS()" class="bg-cyan-600 hover:bg-cyan-700 text-white font-bold text-2xl py-4 px-8 rounded-xl shadow-[0_6px_0_#0891b2] active:shadow-[0_0px_0_#0891b2] active:translate-y-1 transition-all btn-interactive w-full">
+                        Kirim Jawaban Analisis
+                    </button>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <div id="customModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-8 max-w-2xl w-full shadow-2xl transform scale-95 transition-transform duration-300 flex flex-col" id="modalContent">
+            
+            <!-- Dynamic Modal Content injected here -->
+            <div id="modalHeader" class="text-3xl font-black mb-4 flex items-center gap-3">
+                <i id="modalIcon" class="fas fa-question-circle text-blue-500"></i>
+                <span id="modalTitle">Judul Modal</span>
+            </div>
+            
+            <div id="modalBody" class="text-xl text-gray-700 mb-8 leading-relaxed">
+                Isi modal...
+            </div>
+            
+            <div id="modalActions" class="mt-auto grid grid-cols-1 gap-4">
+                <!-- Action Buttons -->
+            </div>
+            
+        </div>
+    </div>
+
+    <script>
+        // State Management
+        let appState = {
+            playerName: '',
+            playerSchool: '',
+            progress: {
+                l1: { mudah: false, sedang: false, sulit: false },
+                l2: { mudah: false, sedang: false, sulit: false },
+                l3: { mudah: false, sedang: false, sulit: false }
+            },
+            totalCompleted: 0
+        };
+
+        const screens = ['welcome', 'menu', 'tujuan', 'materi', 'petualang', 'sumatif', 'hots'];
+        const titleMap = {
+            'menu': 'Menu Utama',
+            'tujuan': 'Tujuan & Panduan',
+            'materi': 'Rangkuman Materi',
+            'petualang': 'Ayo Berpetualang',
+            'sumatif': 'Asesmen Sumatif',
+            'hots': 'Tantangan HOTS'
+        };
+
+        // Navigation Function
+        function navigateTo(targetScreen) {
+            // Hide all screens
+            screens.forEach(screen => {
+                document.getElementById(`screen-${screen}`).classList.add('hidden');
+            });
+            
+            // Show target
+            document.getElementById(`screen-${targetScreen}`).classList.remove('hidden');
+            
+            // Header management
+            const header = document.getElementById('mainHeader');
+            if (targetScreen === 'welcome') {
+                header.classList.add('hidden');
+            } else {
+                header.classList.remove('hidden');
+                document.getElementById('headerTitle').innerText = titleMap[targetScreen];
+            }
+
+            // Custom specific logic per screen
+            if (targetScreen === 'petualang') {
+                updateAdventureUI();
+            }
+        }
+
+        // Initialize Game
+        function startGame() {
+            const name = document.getElementById('inputName').value.trim();
+            const school = document.getElementById('inputSchool').value.trim();
+
+            if (!name) {
+                showModal('Peringatan', 'Harap isi nama lengkapmu terlebih dahulu!', 'fa-exclamation-triangle', 'text-yellow-500', [{text: 'Oke, Paham', action: 'closeModal()', color: 'bg-yellow-500'}]);
+                return;
+            }
+
+            appState.playerName = name;
+            appState.playerSchool = school || '-';
+            
+            document.getElementById('displayPlayerName').innerText = appState.playerName;
+            document.getElementById('displayPlayerSchool').innerText = appState.playerSchool;
+
+            // Optional: Request Fullscreen on start for better IFP experience
+            tryFullScreen();
+
+            navigateTo('menu');
+        }
+
+        // Fullscreen API
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) {
+                tryFullScreen();
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            }
+        }
+
+        function tryFullScreen() {
+            if (document.documentElement.requestFullscreen) {
+                document.documentElement.requestFullscreen();
+            } else if (document.documentElement.webkitRequestFullscreen) { /* Safari */
+                document.documentElement.webkitRequestFullscreen();
+            } else if (document.documentElement.msRequestFullscreen) { /* IE11 */
+                document.documentElement.msRequestFullscreen();
+            }
+        }
+
+        const gameData = {
+            1: {
+                mudah: {
+                    q: "Sebelum berangkat ke sekolah, hal pertama yang sebaiknya kamu lakukan kepada orang tuamu adalah...",
+                    options: [
+                        { text: "Meminta uang saku lalu lari.", correct: false },
+                        { text: "Pamit dan mencium tangan orang tua.", correct: true }
+                    ],
+                    norma: "Norma Kesopanan"
+                },
+                sedang: {
+                    q: "Kamu secara tidak sengaja memecahkan gelas kesayangan ibu di dapur saat tidak ada orang. Apa yang harus kamu lakukan sesuai Norma Kesusilaan?",
+                    options: [
+                        { text: "Jujur kepada ibu dan meminta maaf.", correct: true },
+                        { text: "Menyembunyikan pecahannya agar tidak ketahuan.", correct: false }
+                    ],
+                    norma: "Norma Kesusilaan"
+                },
+                sulit: {
+                    q: "Kakak sedang khusyuk beribadah di ruang tengah, sementara kamu ingin mendengarkan musik. Tindakan terbaik adalah...",
+                    options: [
+                        { text: "Menyalakan musik keras-keras karena ini rumah bersama.", correct: false },
+                        { text: "Memakai headset atau menunggu kakak selesai beribadah.", correct: true }
+                    ],
+                    norma: "Norma Agama & Toleransi"
+                }
+            },
+            2: {
+                mudah: {
+                    q: "Saat guru sedang menjelaskan materi di depan kelas, sikapmu seharusnya...",
+                    options: [
+                        { text: "Mendengarkan dengan tenang dan penuh perhatian.", correct: true },
+                        { text: "Mengobrol dengan teman sebangku.", correct: false }
+                    ],
+                    norma: "Norma Kesopanan"
+                },
+                sedang: {
+                    q: "Temanmu mengajak membolos sekolah untuk bermain PS di warnet. Sikapmu?",
+                    options: [
+                        { text: "Ikut saja agar dibilang setia kawan.", correct: false },
+                        { text: "Menolak dengan tegas dan menasihatinya.", correct: true }
+                    ],
+                    norma: "Norma Tata Tertib Sekolah (Hukum/Aturan)"
+                },
+                sulit: {
+                    q: "Kamu melihat teman baikmu menyontek saat ulangan. Jika dilaporkan ia bisa dihukum, jika dibiarkan ia tidak jujur. Tindakanmu?",
+                    options: [
+                        { text: "Menegurnya secara pribadi setelah ujian agar tidak mengulangi.", correct: true },
+                        { text: "Minta jawaban juga darinya.", correct: false }
+                    ],
+                    norma: "Norma Kesusilaan"
+                }
+            },
+            3: {
+                mudah: {
+                    q: "Kamu berpapasan dengan tetangga yang lebih tua di jalan desa. Sikapmu?",
+                    options: [
+                        { text: "Menyapa dengan senyum dan ramah.", correct: true },
+                        { text: "Pura-pura tidak melihat.", correct: false }
+                    ],
+                    norma: "Norma Kesopanan"
+                },
+                sedang: {
+                    q: "Warga kampung sedang melakukan kerja bakti membersihkan selokan. Kamu sedang libur sekolah, tindakanmu?",
+                    options: [
+                        { text: "Tetap tidur siang di rumah.", correct: false },
+                        { text: "Ikut membantu semampunya berbaur dengan warga.", correct: true }
+                    ],
+                    norma: "Norma Kesopanan & Sosial"
+                },
+                sulit: {
+                    q: "Malam hari jalanan sepi, kamu mengendarai motor (misal sudah cukup umur). Di depan ada lampu merah menyala. Apa yang kamu lakukan?",
+                    options: [
+                        { text: "Tetap berhenti karena aturan berlaku tidak peduli ada polisi atau tidak.", correct: true },
+                        { text: "Tancap gas saja karena jalanan sepi.", correct: false }
+                    ],
+                    norma: "Norma Hukum"
+                }
+            }
+        };
+
+        function showModal(title, body, iconClass, iconColorClass, buttonsArray) {
+            const modal = document.getElementById('customModal');
+            const content = document.getElementById('modalContent');
+            
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalBody').innerHTML = body;
+            
+            const icon = document.getElementById('modalIcon');
+            icon.className = `fas ${iconClass} ${iconColorClass}`;
+
+            const actionsDiv = document.getElementById('modalActions');
+            actionsDiv.innerHTML = ''; // clear
+
+            buttonsArray.forEach(btn => {
+                const buttonEl = document.createElement('button');
+                buttonEl.className = `w-full text-white font-bold text-xl py-4 rounded-xl btn-interactive ${btn.color}`;
+                buttonEl.innerHTML = btn.text;
+                buttonEl.onclick = () => eval(btn.action); // simple execution for isolated scope
+                actionsDiv.appendChild(buttonEl);
+            });
+
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                content.classList.remove('scale-95');
+                content.classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('customModal');
+            const content = document.getElementById('modalContent');
+            
+            content.classList.remove('scale-100');
+            content.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 200);
+        }
+
+        let currentChallenge = null;
+
+        function checkLevelStatus(level, diff) {
+            // Logic to unlock sequentially
+            if (level === 1 && diff === 'mudah') return true;
+            if (level === 1 && diff === 'sedang') return appState.progress.l1.mudah;
+            if (level === 1 && diff === 'sulit') return appState.progress.l1.sedang;
+            
+            if (level === 2 && diff === 'mudah') return appState.progress.l1.sulit;
+            if (level === 2 && diff === 'sedang') return appState.progress.l2.mudah;
+            if (level === 2 && diff === 'sulit') return appState.progress.l2.sedang;
+            
+            if (level === 3 && diff === 'mudah') return appState.progress.l2.sulit;
+            if (level === 3 && diff === 'sedang') return appState.progress.l3.mudah;
+            if (level === 3 && diff === 'sulit') return appState.progress.l3.sedang;
+            
+            return false;
+        }
+
+        function updateAdventureUI() {
+            const diffKeys = ['mudah', 'sedang', 'sulit'];
+            
+            for (let l = 1; l <= 3; l++) {
+                diffKeys.forEach(diff => {
+                    const btn = document.getElementById(`btn-${l}-${diff}`);
+                    const isUnlocked = checkLevelStatus(l, diff);
+                    const isCompleted = appState.progress[`l${l}`][diff];
+
+                    if (isCompleted) {
+                        btn.classList.remove('level-locked');
+                        btn.classList.remove('bg-green-500', 'bg-yellow-500', 'bg-red-500', 'hover:bg-green-600', 'hover:bg-yellow-600', 'hover:bg-red-600');
+                        btn.classList.add('bg-blue-600'); // Completed color
+                        btn.innerHTML = `<i class="fas fa-check-circle text-3xl mb-2"></i><span class="text-xl font-bold">Selesai</span>`;
+                    } else if (isUnlocked) {
+                        btn.classList.remove('level-locked');
+                    } else {
+                        btn.classList.add('level-locked');
+                    }
+                });
+            }
+
+            document.getElementById('scoreDisplay').innerText = `${appState.totalCompleted}/9`;
+            document.getElementById('progressOverview').innerText = `Progres: ${appState.totalCompleted}/9 Misi Selesai`;
+        }
+
+        function openChallenge(level, diff) {
+            if (!checkLevelStatus(level, diff)) {
+                showModal('Belum Terbuka!', 'Selesaikan tantangan sebelumnya terlebih dahulu untuk membuka level ini.', 'fa-lock', 'text-gray-500', [
+                    { text: 'Mengerti', action: 'closeModal()', color: 'bg-gray-600' }
+                ]);
+                return;
+            }
+
+            currentChallenge = { level, diff };
+            const data = gameData[level][diff];
+
+            // Render Challenge in Modal
+            let htmlOptions = '';
+            
+            // Randomize options just slightly for UX (simple reverse for two options)
+            const options = Math.random() > 0.5 ? [...data.options].reverse() : data.options;
+
+            options.forEach((opt, index) => {
+                // Ensure strings are escaped safely using backticks for onclick
+                const isCorrect = opt.correct ? 'true' : 'false';
+                htmlOptions += `
+                    <button onclick="answerChallenge(${isCorrect})" class="w-full text-left bg-blue-50 hover:bg-blue-100 border-2 border-blue-200 text-gray-800 text-xl p-4 rounded-xl transition-all btn-interactive mb-4 shadow-sm">
+                        ${opt.text}
+                    </button>
+                `;
+            });
+
+            const bodyHtml = `
+                <div class="bg-gray-100 p-4 rounded-xl mb-4 text-center text-sm font-bold text-gray-500 uppercase">
+                    Level ${level} - Tantangan ${diff.charAt(0).toUpperCase() + diff.slice(1)}
+                </div>
+                <p class="font-bold text-2xl mb-6 text-gray-800">${data.q}</p>
+                <div class="mt-4">${htmlOptions}</div>
+            `;
+
+            showModal('Tantangan Kasus', bodyHtml, 'fa-puzzle-piece', 'text-orange-500', [
+                { text: 'Batal', action: 'closeModal()', color: 'bg-gray-400' }
+            ]);
+        }
+
+        function answerChallenge(isCorrect) {
+            if (isCorrect) {
+                const data = gameData[currentChallenge.level][currentChallenge.diff];
+                
+                // Mark as done
+                if (!appState.progress[`l${currentChallenge.level}`][currentChallenge.diff]) {
+                    appState.progress[`l${currentChallenge.level}`][currentChallenge.diff] = true;
+                    appState.totalCompleted++;
+                }
+                
+                updateAdventureUI();
+
+                const successMsg = `
+                    <div class="text-center">
+                        <i class="fas fa-check-circle text-6xl text-green-500 mb-4 animate-bounce"></i>
+                        <p class="text-2xl font-bold text-green-700">Tepat Sekali!</p>
+                        <p class="text-gray-600 mt-2">Tindakanmu mencerminkan penerapan <strong>${data.norma}</strong>.</p>
+                    </div>
+                `;
+                
+                showModal('Hebat!', successMsg, 'fa-star', 'text-yellow-400', [
+                    { text: 'Lanjut Petualangan', action: 'closeModal()', color: 'bg-green-500 hover:bg-green-600' }
+                ]);
+
+                // Check win condition
+                if (appState.totalCompleted === 9) {
+                    setTimeout(() => {
+                        showModal('SELAMAT!', `Luar biasa ${appState.playerName}! Kamu telah menyelesaikan semua tantangan dan siap menjadi pelopor ketertiban masyarakat.`, 'fa-trophy', 'text-yellow-500 animate-pulse', [
+                            { text: 'Kembali ke Menu', action: 'closeModal(); navigateTo("menu");', color: 'bg-blue-600' }
+                        ]);
+                    }, 1000);
+                }
+
+            } else {
+                showModal('Ups, Kurang Tepat!', 'Tindakan tersebut kurang sesuai dengan norma yang berlaku di masyarakat. Coba pikirkan dampak baiknya lagi ya.', 'fa-times-circle', 'text-red-500', [
+                    { text: 'Coba Lagi', action: `closeModal(); setTimeout(() => openChallenge(${currentChallenge.level}, '${currentChallenge.diff}'), 300);`, color: 'bg-red-500' }
+                ]);
+            }
+        }
+
+        function submitHOTS() {
+            const answer = document.getElementById('hotsAnswer').value.trim();
+            if(answer.length < 20) {
+                showModal('Jawaban Terlalu Singkat', 'Ayo, coba analisis lebih dalam lagi dan tuliskan alasanmu dengan lebih detail! (Minimal 20 karakter)', 'fa-pen', 'text-cyan-500', [
+                    { text: 'Revisi Jawaban', action: 'closeModal()', color: 'bg-cyan-600' }
+                ]);
+                return;
+            }
+
+            showModal('Terkirim!', `Terima kasih atas analisismu, ${appState.playerName}. Jawabanmu yang luar biasa akan didiskusikan bersama gurumu (Pak Wahyudi) di kelas!`, 'fa-paper-plane', 'text-green-500', [
+                { text: 'Kembali ke Menu Utama', action: 'closeModal(); document.getElementById("hotsAnswer").value = ""; navigateTo("menu");', color: 'bg-green-600' }
+            ]);
+        }
+
+    </script>
+</body>
+</html>
